@@ -28,6 +28,8 @@ const PACER_BUY_BAR = 45;
 const PACER_SELL_BAR = 120;
 const BUY_BPS = 60;
 const SELL_BPS = 120;
+const CAP_BPS = 5000n; // 50% maximum weight in any one symbol
+const BPS_DENOM = 10000n;
 const MAX_ORDERS = 16;
 const MAX_RETRIES = 8;
 
@@ -90,7 +92,7 @@ await runBars({
     const tryBuy = (kind: string, symbol: string, cents: bigint, retries: number): boolean => {
       if (orders.length >= MAX_ORDERS) return false;
       const held = state.positions.get(symbol)?.qty ?? 0n;
-      const capRoom = state.equity / 2n - state.value(symbol, held);
+      const capRoom = (state.equity * CAP_BPS) / BPS_DENOM - state.value(symbol, held);
       let room = roomLeft.get(symbol);
       if (room === undefined) {
         room = minBig(state.weightRoom(symbol), capRoom > 0n ? capRoom : 0n);
